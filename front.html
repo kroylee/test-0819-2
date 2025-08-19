@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Simple OLS on EC2</title>
+  <style>body{font-family:Arial;max-width:760px;margin:30px auto;padding:10px}</style>
+</head>
+<body>
+  <h2>Simple OLS (enter x and y lists)</h2>
+  <p>Enter numbers separated by commas, spaces or semicolons. Example: <code>1,2,3,4</code></p>
+
+  <label><strong>x values:</strong></label><br/>
+  <textarea id="x" rows="2" style="width:100%">1,2,3,4</textarea><br/><br/>
+
+  <label><strong>y values:</strong></label><br/>
+  <textarea id="y" rows="2" style="width:100%">2,4,6,8</textarea><br/><br/>
+
+  <button id="btn">Compute OLS</button>
+
+  <h3>Result</h3>
+  <pre id="out">(waiting)</pre>
+
+<script>
+document.getElementById('btn').onclick = async () => {
+  const x = document.getElementById('x').value;
+  const y = document.getElementById('y').value;
+  const resp = await fetch('/predict', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({x: x, y: y})
+  });
+  const j = await resp.json();
+  if (resp.ok) {
+    document.getElementById('out').textContent = JSON.stringify(j, null, 2);
+  } else {
+    document.getElementById('out').textContent = 'Error: ' + JSON.stringify(j);
+  }
+};
+</script>
+</body>
+</html>
